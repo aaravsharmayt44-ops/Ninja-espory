@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - NINJA ESPORT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Added Chat Layout Fix -->
+    <style>
+      /* Support Chats layout */
+      #support-tab .grid.grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 16px;
+      }
+
+      /* Left list */
+      #support-chats-list {
+        max-height: 80vh;
+        overflow: auto;
+      }
+
+      /* Right chat window */
+      #support-chat-window {
+        display: none;
+        flex-direction: column;
+        min-height: 60vh;
+      }
+
+      /* Messages area fills remaining height and scrolls */
+      #support-chat-window .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 70vh;
+      }
+
+      /* Message bubbles */
+      .chat-message {
+        max-width: 78%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: rgba(255,255,255,0.08);
+        align-self: flex-start;
+      }
+      .chat-message.admin {
+        align-self: flex-end;
+        background: rgba(0, 122, 255, 0.25);
+      }
+      .chat-message .time {
+        display: block;
+        font-size: 11px;
+        opacity: 0.7;
+        margin-top: 4px;
+      }
+
+      /* Input row */
+      .chat-input-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .chat-input-form .input-group { flex: 1; margin: 0; }
+      .chat-input-form input { width: 100%; }
+
+      /* Left list text clamp */
+      #support-chats-list .chat-item p {
+        margin: 4px 0 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Mobile responsive */
+      @media (max-width: 768px) {
+        #support-tab .grid.grid-2 {
+          grid-template-columns: 1fr;
+        }
+        #support-chat-window {
+          min-height: 65vh;
+        }
+        .chat-message { max-width: 88%; }
+      }
+
+      /* ===== Compact chat look (less space) ===== */
+      #support-chat-window.card { padding: 12px; }
+      #support-chat-window h3 { margin: 0 0 8px; font-size: 16px; }
+
+      #support-chat-window .chat-messages {
+        padding: 8px;
+        gap: 6px;
+      }
+
+      .chat-message {
+        max-width: 85%;
+        padding: 8px 10px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.35;
+        margin: 0;
+      }
+
+      .chat-message .time {
+        font-size: 10px;
+        margin-top: 2px;
+        opacity: 0.65;
+      }
+
+      .chat-input-form {
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255,255,255,.08);
+        gap: 8px;
+      }
+
+      .chat-input-form input {
+        height: 42px;
+        font-size: 14px;
+      }
+
+      @media (max-width: 768px) {
+        #support-chat-window.card { padding: 10px; }
+        #support-chat-window .chat-messages { padding: 6px; gap: 5px; }
+        .chat-message { max-width: 90%; font-size: 13.5px; }
+      }
+
+      /* ===== Left list: only 4 items visible with scroll ===== */
+      #support-chats-list {
+        --item-h: 72px;
+        --item-gap: 12px;
+        overflow-y: auto;
+        height: calc(var(--item-h) * 4 + var(--item-gap) * 3 + 24px);
+        padding-right: 6px;
+      }
+
+      #support-chats-list .chat-item {
+        min-height: var(--item-h);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-bottom: var(--item-gap);
+        padding: 8px 12px;
+      }
+
+      #support-chats-list::-webkit-scrollbar { width: 6px; }
+      #support-chats-list::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,.15);
+        border-radius: 8px;
+      }
+
+      /* ===== Right chat: even more compact ===== */
+      #support-chat-window.card { padding: 10px; }
+      #support-chat-window { min-height: 50vh; }
+      #support-chat-window h3 { margin: 0 0 6px; font-size: 15px; }
+
+      #support-chat-window .chat-messages {
+        padding: 6px;
+        gap: 4px;
+      }
+
+      .chat-message {
+        max-width: 82%;
+        padding: 7px 10px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        line-height: 1.3;
+        margin: 0;
+      }
+
+      .chat-message .time {
+        font-size: 10px;
+        margin-top: 2px;
+        opacity: .6;
+      }
+
+      @media (max-width:768px){
+        #support-chats-list{
+          --item-h: 68px;
+          height: calc(var(--item-h) * 4 + var(--item-gap) * 3 + 20px);
+        }
+        .chat-message{ max-width: 88%; font-size: 13px; }
+      }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo-small">ADMIN PANEL</h1>
+            <div class="user-menu">
+                <span id="user-name">Admin</span>
+                <button id="logout-btn" class="btn-icon"><i class="material-icons">logout</i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="matches">Matches</button>
+            <button class="tab-btn" data-tab="categories">Categories</button>
+            <button class="tab-btn" data-tab="users">Users</button>
+            <button class="tab-btn" data-tab="manage-users">Manage User</button>
+            <button class="tab-btn" data-tab="add-requests">Add Requests</button>
+            <button class="tab-btn" data-tab="withdraw-requests">Withdraw</button>
+            <button class="tab-btn" data-tab="support">Support</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+        </div>
+
+        <div id="matches-tab" class="admin-tab-content active">
+            <h2>Manage Matches</h2>
+            <button class="btn btn-gradient" id="show-create-match-form">Create New Match</button>
+            
+            <form id="create-match-form" class="card" style="display: none; margin-top: 1rem;">
+                <h3 id="match-form-title">Create Match</h3>
+                <input type="hidden" id="match-id-input">
+                <div class="input-group">
+                    <input type="text" id="match-title" placeholder="Match Title" required>
+                </div>
+                <div class="input-group">
+                    <textarea id="match-desc" placeholder="Description"></textarea>
+                </div>
+                <div class="grid grid-2">
+                    <div class="input-group">
+                        <label for="match-category">Category</label>
+                        <select id="match-category">
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="match-image">Match Image URL</label>
+                        <input type="text" id="match-image" placeholder="https://.../image.png">
+                    </div>
+                </div>
+                <div class="grid grid-4">
+                    <div class="input-group">
+                        <input type="number" id="match-entry" placeholder="Entry Fee" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="match-perkill" placeholder="Per Kill Reward" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="match-reward" placeholder="Main Reward (e.g., 1st: 500)">
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="match-maxplayers" placeholder="Max Players (e.g., 48)" min="1">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gradient">Save Match</button>
+                <button type="button" class="btn" id="cancel-edit-match" style="margin-left: 10px; display: none;">Cancel</button>
+            </form>
+
+            <div id="admin-matches-list" class="table-container">
+                <p>Loading matches...</p>
+            </div>
+        </div>
+
+        <div id="categories-tab" class="admin-tab-content">
+            <h2>Create Category</h2>
+            <form id="create-category-form" class="card">
+                <div class="grid grid-2">
+                    <div class="input-group">
+                        <label for="category-name">Category Name</label>
+                        <input type="text" id="category-name" placeholder="e.g. Squad" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="category-image">Image Link</label>
+                        <input type="text" id="category-image" placeholder="https://.../category.jpg" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gradient">Save Category</button>
+            </form>
+            <div id="admin-categories-list" class="table-container" style="margin-top: 1rem;">
+                <p>Loading categories...</p>
+            </div>
+        </div>
+
+        <div id="users-tab" class="admin-tab-content">
+            <h2>Manage Users</h2>
+            <div class="input-group">
+                <input type="text" id="user-search" placeholder="Search by Email or UID...">
+            </div>
+            <div id="admin-users-list" class="table-container">
+                <p>Loading users...</p>
+            </div>
+        </div>
+
+        <div id="manage-users-tab" class="admin-tab-content">
+            <h2>Manage User Roles</h2>
+            <div class="input-group">
+                <input type="text" id="manage-user-search" placeholder="Search by Email or UID...">
+            </div>
+            <div id="manage-users-list" class="table-container">
+                <p>Loading users...</p>
+            </div>
+        </div>
+
+        <div id="add-requests-tab" class="admin-tab-content">
+            <h2>Coin Add Requests</h2>
+            <div id="admin-add-requests-list" class="table-container">
+                <p>Loading requests...</p>
+            </div>
+        </div>
+
+        <div id="withdraw-requests-tab" class="admin-tab-content">
+            <h2>Withdraw Requests</h2>
+            <div id="admin-withdraw-requests-list" class="table-container">
+                <p>Loading requests...</p>
+            </div>
+        </div>
+
+        <div id="support-tab" class="admin-tab-content">
+            <h2>Support Chats</h2>
+            <div class="grid grid-2">
+                <div id="support-chats-list" class="card">
+                    <p>Loading chats...</p>
+                </div>
+                <div id="support-chat-window" class="card" style="display: none;">
+                    <h3 id="chat-window-email">Select a chat</h3>
+                    <div class="chat-messages" id="admin-chat-messages"></div>
+                    <form id="admin-chat-form" class="chat-input-form">
+                        <input type="hidden" id="admin-chat-uid">
+                        <div class="input-group">
+                            <input type="text" id="admin-chat-input" placeholder="Type your reply..." required>
+                        </div>
+                        <button type="submit" class="btn-icon btn-gradient">
+                            <i class="material-icons">send</i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-tab" class="admin-tab-content">
+            <h2>Global Settings</h2>
+            <form id="settings-form" class="card">
+                <div class="input-group">
+                    <label for="settings-qr">QR Code Image URL</label>
+                    <input type="text" id="settings-qr" placeholder="https://.../qr.png">
+                </div>
+                <div class="input-group">
+                    <label for="settings-upi">UPI ID</label>
+                    <input type="text" id="settings-upi" placeholder="yourname@upi">
+                </div>
+                <div class="input-group">
+                    <label for="settings-bank">Bank Info</label>
+                    <textarea id="settings-bank" placeholder="Bank Name, A/C, IFSC"></textarea>
+                </div>
+                <button type="submit" class="btn btn-gradient">Save Settings</button>
+            </form>
+        </div>
+    </main>
+
+    <div id="room-details-modal" class="modal-overlay">
+        <div class="modal-content card">
+            <h3>Update Room Details</h3>
+            <form id="room-details-form">
+                <input type="hidden" id="room-match-id">
+                <div class="input-group">
+                    <input type="text" id="room-id" placeholder="Room ID" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="room-pass" placeholder="Room Password" required>
+                </div>
+                <button type="submit" class="btn btn-gradient">Set & Go Ongoing</button>
+                <button type="button" class="btn btn-close-modal">Cancel</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="results-modal" class="modal-overlay">
+        <div class="modal-content card" style="max-width: 800px;">
+            <h3>Update Match Results</h3>
+            <form id="results-form">
+                <input type="hidden" id="results-match-id">
+                <div id="results-players-list" class="table-container"></div>
+                <button type="submit" class="btn btn-gradient">Save Results & Distribute</button>
+                <button type="button" class="btn btn-close-modal">Cancel</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="ban-modal" class="modal-overlay">
+        <div class="modal-content card">
+            <h3>Ban User</h3>
+            <form id="ban-form">
+                <input type="hidden" id="ban-uid">
+                <p>User: <strong id="ban-user-email"></strong></p>
+                <div class="input-group">
+                    <textarea id="ban-reason" placeholder="Reason for ban" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger">Confirm Ban</button>
+                <button type="button" class="btn btn-close-modal">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-coins-modal" class="modal-overlay">
+        <div class="modal-content card">
+            <h3>Add Coins Manually</h3>
+            <form id="add-coins-form">
+                <input type="hidden" id="add-coins-uid">
+                <p>User: <strong id="add-coins-user-email"></strong></p>
+                <div class="input-group">
+                    <input type="number" id="add-coins-amount" placeholder="Amount" required>
+                </div>
+                <div class="input-group">
+                    <select id="add-coins-type">
+                        <option value="deposited">Deposited</option>
+                        <option value="winnings">Winnings</option>
+                        <option value="bonus">Bonus</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="add-coins-note" placeholder="Note (e.g., Refund)" required>
+                </div>
+                <button type="submit" class="btn btn-gradient">Add Coins</button>
+                <button type="button" class="btn btn-close-modal">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/security.js"></script>
+<script src="js/admin.js?v=1"></script>
+<!-- Players List Modal -->
+<div id="players-modal" class="modal-overlay">
+  <div class="modal-content card" style="max-width: 600px;">
+    <h3>Players</h3>
+    <div id="players-list" class="table-container">
+      <p>Loading players...</p>
+    </div>
+    <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+      <button type="button" class="btn btn-gradient btn-close-modal">Got it</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

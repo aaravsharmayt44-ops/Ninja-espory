@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - NINJA ESPORT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="js/firebase.js"></script>
+</head>
+<body>
+
+  <!-- ========== LOGIN FORM ========== -->
+  <div class="container">
+    <div class="form-container">
+      <form id="login-form">
+        <h2>Login</h2>
+        <div class="input-group">
+          <input type="email" id="login-email" placeholder="Email" required>
+        </div>
+        <div class="input-group">
+          <input type="password" id="login-password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn btn-gradient">Login</button>
+
+        <!-- 👇 Forgot password button added -->
+        <div style="margin-top:8px;text-align:right;">
+          <button type="button" id="open-reset-modal" style="background:none;border:none;color:#8ab4ff;cursor:pointer;">
+            Forgot password?
+          </button>
+        </div>
+      </form>
+
+      <!-- ========== REGISTER FORM ========== -->
+      <form id="register-form">
+        <h2>Register</h2>
+        <div class="input-group">
+          <input type="text" id="register-name" placeholder="Full Name" required>
+        </div>
+        <div class="input-group">
+          <input type="email" id="register-email" placeholder="Email" required>
+        </div>
+        <div class="input-group">
+          <input type="password" id="register-password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn btn-gradient">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== TOAST HOLDER (optional fallback) ========== -->
+  <div id="__mini_toast__" style="
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    padding:10px 14px;border-radius:8px;color:#fff;background:#333;
+    opacity:0;visibility:hidden;transition:opacity .2s;
+    z-index:10000;font:14px/1.2 system-ui,Segoe UI,Arial;
+  "></div>
+
+  <!-- ========== RESET PASSWORD MODAL ========== -->
+  <div id="reset-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999;">
+    <div class="card" style="max-width:420px;width:92%;padding:16px;">
+      <h3 style="margin:0 0 8px 0;">Reset Password</h3>
+      <p style="margin:0 0 12px 0;opacity:.9;">Enter your account email. We'll send a reset link.</p>
+      <div class="input-group">
+        <input type="email" id="reset-email" placeholder="Email address" style="width:100%;">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" id="cancel-reset" class="btn">Cancel</button>
+        <button type="button" id="confirm-reset" class="btn btn-gradient">Confirm & Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FORGOT PASSWORD SCRIPT ========== -->
+  <script>
+  (function(){
+    // Simple toast (uses your showToast() if defined, else fallback)
+    function toast(msg, isError){
+      if (typeof window.showToast === 'function') { window.showToast(msg, !!isError); return; }
+      var t = document.getElementById('__mini_toast__');
+      t.textContent = msg;
+      t.style.background = isError ? '#d93025' : '#1e8e3e';
+      t.style.visibility = 'visible';
+      t.style.opacity = '1';
+      clearTimeout(t.__hideTimer);
+      t.__hideTimer = setTimeout(()=>{ t.style.opacity='0'; t.style.visibility='hidden'; }, 2500);
+    }
+
+    const openBtn = document.getElementById('open-reset-modal');
+    const modal = document.getElementById('reset-modal');
+    const cancelBtn = document.getElementById('cancel-reset');
+    const confirmBtn = document.getElementById('confirm-reset');
+    const emailInput = document.getElementById('reset-email');
+
+    if (!openBtn || !modal) return;
+
+    function openModal(){
+      modal.style.display = 'flex';
+      try {
+        const user = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+        if (user && user.email) {
+          emailInput.value = user.email;
+          emailInput.readOnly = true;
+          emailInput.style.opacity = 0.85;
+          emailInput.title = 'You are signed in. Reset is limited to your account email.';
+        } else {
+          emailInput.value = '';
+          emailInput.readOnly = false;
+          emailInput.style.opacity = 1;
+          emailInput.removeAttribute('title');
+        }
+      } catch(_) {}
+      setTimeout(()=>emailInput && emailInput.focus(), 0);
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    openBtn.addEventListener('click', openModal);
+    cancelBtn && cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if (e.target === modal) closeModal(); });
+
+    async function emailExists(email) {
+      try {
+        if (!(window.firebase && firebase.firestore)) return true;
+        const db = firebase.firestore();
+        const snap = await db.collection('users').where('email','==',email).limit(1).get();
+        return !snap.empty;
+      } catch { return false; }
+    }
+
+    confirmBtn && confirmBtn.addEventListener('click', async ()=>{
+      const email = (emailInput && emailInput.value || '').trim();
+      try {
+        const auth = firebase.auth();
+        const user = auth.currentUser;
+
+        if (user && user.email && email.toLowerCase() !== user.email.toLowerCase()) {
+          toast('No account found for this email', true);
+          return;
+        }
+
+        if (!user) {
+          const exists = await emailExists(email);
+          if (!exists) { toast('No account found for this email', true); return; }
+        }
+
+        await auth.sendPasswordResetEmail(email);
+        toast('Reset link sent to your email', false);
+        closeModal();
+
+      } catch (err) {
+        toast('No account found for this email', true);
+      }
+    });
+  })();
+  </script>
+
+</body>
+</html>

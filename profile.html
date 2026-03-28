@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile • NINJA ESPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0b1220;
+      --card:#0f1724;
+      --text:#e6eef8;
+      --muted:#9ca3af;
+      --primary:#6366f1;
+      --primary-2:#8b5cf6;
+      --danger:#ef4444;
+      --surface:rgba(255,255,255,0.03);
+      --outline:rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body {
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(180deg,#0b1220 0%,#0b1220 55%,#0a1020 100%);
+      color:var(--text);
+      display:flex;align-items:center;justify-content:center;
+      min-height:100vh;padding:20px;
+    }
+    .profile-card {
+      background:var(--card);
+      border-radius:16px;
+      padding:30px;
+      width:min(90%,700px);
+      text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 0 1px var(--outline);
+    }
+    .avatar-wrap { position:relative;width:120px;height:120px;margin:0 auto 10px; }
+    .avatar-wrap img { width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid rgba(255,255,255,0.1); }
+    .change-avatar-btn { position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+      background:rgba(0,0,0,0.5);color:#fff;padding:4px 8px;border-radius:8px;font-size:12px;cursor:pointer; }
+    .displayname-input {
+      width:min(90%,320px);margin:10px auto;padding:10px 12px;border-radius:10px;
+      border:1px solid var(--outline);background:transparent;color:var(--text);text-align:center;font-size:16px;
+    }
+    .btn-gradient {
+      background:linear-gradient(90deg,var(--primary),var(--primary-2));border:none;
+      color:#fff;padding:10px 18px;border-radius:999px;cursor:pointer;margin-top:6px;
+    }
+    .stat-grid {
+      display:flex;justify-content:space-between;gap:14px;margin-top:24px;flex-wrap:wrap;
+    }
+    .stat-card {
+      flex:1;
+      min-width:140px;
+      background:var(--surface);
+      padding:16px;
+      border-radius:14px;
+      box-shadow:inset 0 0 0 1px var(--outline);
+      text-align:center;
+      transition:0.3s;
+    }
+    .stat-card:hover { background:rgba(99,102,241,0.08); transform:translateY(-2px); }
+    .stat-card a {
+      text-decoration:none;color:var(--text);display:block;font-weight:600;
+    }
+    .stat-card:hover a { color:#a5b4fc; }
+  
+    /* Back button */
+    .back-btn{
+      position:fixed; top:16px; left:16px; z-index:10;
+      padding:8px 12px; border-radius:999px;
+      background:rgba(255,255,255,0.06); color:var(--text);
+      text-decoration:none; font-weight:600; box-shadow:inset 0 0 0 1px var(--outline);
+      transition:.25s;
+    }
+    .back-btn:hover{ background:rgba(99,102,241,0.12); }
+    /* Toast */
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+      background:rgba(20,20,20,.92);color:#fff;padding:10px 14px;border-radius:10px;
+      opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .toast.show{opacity:1}
+    .toast.error{background:#b91c1c}
+    </style>
+</head>
+<body>
+  <!-- Back button (top-left) -->
+ <!-- Back button (top-left) -->
+  <a class="back-btn" href="javascript:history.back()" aria-label="Go back">← Back</a>
+  <div class="profile-card">
+    <div class="avatar-wrap">
+      <img id="profile-img" src="images/app-logo.webp" alt="Profile pic" />
+      <label for="avatar-input" class="change-avatar-btn">Change</label>
+      <input id="avatar-input" type="file" accept="image/*" style="display:none" />
+    </div>
+
+    <input id="profile-displayname" class="displayname-input" placeholder="Your Game name" />
+    <button id="save-profile" class="btn-gradient">Save</button>
+
+    <div class="stat-grid">
+      <div class="stat-card"><a href="/transactions.html">My transaction</a></div>
+      <div class="stat-card"><a href="#" id="share-app" role="button">Share</a></div>
+      <div class="stat-card"><a href="/chat.html">Support chat</a></div>
+      <div class="stat-card"><a href="#" id="do-logout">Logout</a></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase + app scripts (needed for display name + save) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/profile.js"></script>
+  
+
+<script>
+  // Attach logout handler that waits for firebase signOut before redirecting
+  (function(){
+    function showToast(msg, isErr){
+      if (typeof window.showToast === 'function') return window.showToast(msg, isErr);
+      const t = document.getElementById('toast');
+      if (t){ t.textContent = msg; t.className = isErr ? 'toast show error' : 'toast show'; setTimeout(()=> t.className = 'toast', 2200); }
+      else console.log(msg);
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+      const logoutEl = document.getElementById('do-logout');
+      if (!logoutEl) return;
+      logoutEl.addEventListener('click', async function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        // if firebase auth available, sign out and wait
+        if (window.auth && typeof auth.signOut === 'function'){
+          try{
+            showToast('Signing out...');
+            await auth.signOut();
+            showToast('Signed out');
+            // small delay so toast shows
+            setTimeout(()=> { window.location.href = '/index.html'; }, 250);
+          }catch(err){
+            console.error('Logout error', err);
+            showToast(err && err.message ? err.message : 'Logout failed', true);
+          }
+        } else {
+          // fallback
+          window.location.href = '/index.html';
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Banned - NINJA ESPORT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="card" style="text-align: center;">
+            <i class="material-icons" style="font-size: 6rem; color: #ff0057;">block</i>
+            <h1>Account Banned</h1>
+            <p>Your account has been banned from NINJA ESPORT.</p>
+            <div class="card" style="background: #1a2340; text-align: left; margin-top: 1rem;">
+                <strong>Reason:</strong>
+                <p id="ban-reason">Loading...</p>
+            </div>
+            <button id="logout-btn" class="btn btn-gradient" style="margin-top: 2rem;">Logout</button>
+        </div>
+    </div>
+    
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script src="js/firebase.js"></script>
+    <script type="module" src="js/user.js"></script>
+    <script src="js/security.js"></script>
+</body>
+</html>

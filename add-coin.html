@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Coin - NINJA ESPORT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/dashboard.html" class="back-link"><i class="material-icons">arrow_back</i></a>
+            <h1 class="logo-small">Add Coin</h1>
+            <div class="user-menu">
+                <span id="user-name"></span>
+                <button id="logout-btn" class="btn-icon"><i class="material-icons">logout</i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h3>Scan & Pay</h3>
+            <p>Scan the QR code below or pay to the UPI ID.</p>
+            <img src="images/app-logo.webp" alt="QR Code" id="qr-code-img" style="max-width: 200px; margin: 1rem auto; display: block; background: #fff; padding: 10px; border-radius: 8px;">
+            <p><strong>UPI ID:</strong> <span id="upi-id-text">Loading...</span></p>
+            <p><strong>Bank Info:</strong> <span id="bank-info-text">Loading...</span></p>
+            
+            <hr>
+            
+            <h3>Submit Request</h3>
+            <p>After paying, submit the details below to get coins added to your wallet.</p>
+            <form id="add-coin-form">
+                <div class="input-group">
+                    <input type="number" id="add-amount" placeholder="Amount Sent" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="transaction-id" placeholder="Transaction ID (Optional)">
+                </div>
+                <button type="submit" class="btn btn-gradient">Send Request</button>
+            </form>
+        </div>
+    </main>
+
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script src="js/firebase.js"></script>
+    <script type="module" src="js/user.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/security.js"></script>
+</body>
+</html>

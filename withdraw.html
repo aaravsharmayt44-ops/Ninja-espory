@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw - NINJA ESPORT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/dashboard.html" class="back-link"><i class="material-icons">arrow_back</i></a>
+            <h1 class="logo-small">Withdraw</h1>
+            <div class="user-menu">
+                <span id="user-name"></span>
+                <button id="logout-btn" class="btn-icon"><i class="material-icons">logout</i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h3>Request Withdraw</h3>
+            <p>Your current winning balance: <strong id="winning-balance">₹0</strong></p>
+            <p>Withdrawals are processed from your winning balance only.</p>
+            
+            <form id="withdraw-form">
+                <div class="input-group">
+                    <!-- ⬇️ Minimum ₹50 enforced -->
+                    <input type="number" id="withdraw-amount" placeholder="Amount to Withdraw" required min="50" step="1" inputmode="numeric">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="withdraw-upi" placeholder="Your UPI ID" required>
+                </div>
+                <button type="submit" class="btn btn-gradient">Request Withdraw</button>
+            </form>
+        </div>
+    </main>
+
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <!-- 💡 Small inline script: custom message for min validation -->
+    <script>
+      (function () {
+        const form = document.getElementById('withdraw-form');
+        const amountEl = document.getElementById('withdraw-amount');
+
+        // show a friendly message when < 50
+        amountEl.addEventListener('input', () => {
+          const val = Number(amountEl.value);
+          if (amountEl.value !== '' && (isNaN(val) || val < 50)) {
+            amountEl.setCustomValidity('Minimum withdrawal amount is ₹50.');
+          } else {
+            amountEl.setCustomValidity('');
+          }
+        });
+
+        // (optional) guard—if someone bypasses HTML validation somehow
+        form.addEventListener('submit', (e) => {
+          const val = Number(amountEl.value);
+          if (isNaN(val) || val < 50) {
+            e.preventDefault();
+            alert('Minimum withdrawal amount is ₹50.');
+          }
+        });
+      })();
+    </script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script src="js/firebase.js"></script>
+    <script type="module" src="js/user.js"></script>
+    <script src="js/security.js"></script>
+</body>
+</html>
